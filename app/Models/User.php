@@ -18,9 +18,26 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
-        'email',
+        'username',
+        'nis',
+        'nama_siswa',
+        'nama_lengkap',
+        'kelas',
+        'jenis_kelamin',
+        'tahun_ajaran',
+        'role',
         'password',
+        'email',
+        'email_verified_at',
+        'remember_token',
+        'whatsapp_phone',
+        'otp_code',
+        'otp_expires_at',
+        'nama_guru',
+        'face_descriptor',
+        'barcode_data',
+        'photo_path',
+        'tanggal_lahir'
     ];
 
     /**
@@ -34,15 +51,46 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * The attributes that should be cast.
      *
-     * @return array<string, string>
+     * @var array<string, string>
      */
-    protected function casts(): array
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+        'password' => 'hashed',
+        'face_descriptor' => 'array',
+        'otp_expires_at' => 'datetime',
+    ];
+
+    /**
+     * Get attendances for this user
+     */
+    public function attendances()
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return $this->hasMany(Attendance::class);
+    }
+
+    /**
+     * Check if user is admin
+     */
+    public function isAdmin()
+    {
+        return $this->role === 'admin';
+    }
+
+    /**
+     * Check if user is student
+     */
+    public function isStudent()
+    {
+        return $this->role === 'siswa';
+    }
+
+    /**
+     * Get full student info
+     */
+    public function getFullStudentInfoAttribute()
+    {
+        return $this->nama_siswa . ' (' . $this->nis . ') - ' . $this->kelas;
     }
 }
